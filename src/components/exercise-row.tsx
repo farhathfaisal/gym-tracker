@@ -20,7 +20,6 @@ export function ExerciseRow({
   onSxr,
   onHistory,
   onEdit,
-  onReplace,
   onDragStart,
   onDragEnd,
 }: {
@@ -29,7 +28,6 @@ export function ExerciseRow({
   onSxr: () => void;
   onHistory: () => void;
   onEdit: () => void;
-  onReplace: () => void;
   onDragStart: () => void;
   onDragEnd: () => void;
 }) {
@@ -146,14 +144,9 @@ export function ExerciseRow({
           <GripIcon />
         </button>
         <div className="entry-body">
-          <div className="name-line">
-            <button type="button" className="name-btn" onClick={onHistory}>
-              {entry.name}
-            </button>
-            <button type="button" className="replace-link" onClick={onReplace}>
-              Replace
-            </button>
-          </div>
+          <button type="button" className="name-btn" onClick={onHistory}>
+            {entry.name}
+          </button>
           <div className="sxr-row">
             <button type="button" className="sxr-btn" data-testid="sxr" onClick={onSxr}>
               {displaySxr(entry.sxr)}

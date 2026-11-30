@@ -142,7 +142,6 @@ export function DayScreen({ id }: { id: string }) {
                   setConfirmRemove(false);
                   setEditingId(entry.id);
                 }}
-                onReplace={() => setReplacingId(entry.id)}
                 onDragStart={() => undefined}
                 onDragEnd={finishDrag}
               />
