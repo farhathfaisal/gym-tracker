@@ -1,9 +1,13 @@
 "use client";
 
-import { useParams } from "next/navigation";
-import { WorkoutEditScreen } from "@/components/workout-edit-screen";
+import { useParams, useRouter } from "next/navigation";
+import { useEffect } from "react";
 
 export default function Page() {
   const params = useParams<{ id: string }>();
-  return <WorkoutEditScreen id={params.id} />;
+  const router = useRouter();
+  useEffect(() => {
+    router.replace(`/day/${params.id}`);
+  }, [params.id, router]);
+  return null;
 }

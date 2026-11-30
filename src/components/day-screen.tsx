@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type UIEvent } from "react";
 import { WeightChart } from "@/components/chart";
 import { ExercisePicker } from "@/components/exercise-picker";
 import { ExerciseRow } from "@/components/exercise-row";
-import { ChevronDown, ChevronLeft, ChevronRight } from "@/components/icons";
+import { ChevronDown, ChevronLeft, PlusIcon } from "@/components/icons";
 import { Sheet } from "@/components/sheet";
 import { useGym } from "@/components/providers";
 import {
@@ -97,11 +97,11 @@ export function DayScreen({ id }: { id: string }) {
           <strong>Workouts</strong>
         </button>
         <div className="nav-title">{focusName}</div>
-        <button type="button" className="nav-btn" onClick={() => router.push(`/day/${day.id}/edit`)}>
+        <button type="button" className="nav-btn" onClick={() => setSettings(true)}>
           Edit
         </button>
       </header>
-      <div className="scroller with-bar" onScroll={onScroll}>
+      <div className="scroller with-fab" onScroll={onScroll}>
         <h1 className="large-title">{focusName}</h1>
         <button type="button" className="subtitle-btn" onClick={() => setSettings(true)}>
           {formatLongDate(day.date)}
@@ -114,14 +114,6 @@ export function DayScreen({ id }: { id: string }) {
               ? "All done"
               : `${progress.done} of ${progress.total}`}
         </p>
-        <button
-          type="button"
-          className="edit-exercises"
-          onClick={() => router.push(`/day/${day.id}/edit`)}
-        >
-          <span>Edit exercises</span>
-          <ChevronRight />
-        </button>
         <Reorder.Group
           as="div"
           axis="y"
@@ -138,9 +130,7 @@ export function DayScreen({ id }: { id: string }) {
             return (
               <ExerciseRow
                 key={entry.id}
-                day={day}
                 entry={entry}
-                days={gym.days}
                 api={gym.api}
                 onSxr={() => {
                   setSxrEntry(entry.id);
@@ -158,16 +148,15 @@ export function DayScreen({ id }: { id: string }) {
           <p className="empty-copy">Add the first exercise for this session.</p>
         ) : null}
       </div>
-      <div className="bottom-bar">
-        <button
-          type="button"
-          className="add-btn"
-          data-testid="add-exercise"
-          onClick={() => setAdding(true)}
-        >
-          Add exercise
-        </button>
-      </div>
+      <button
+        type="button"
+        className="fab"
+        aria-label="Add exercise"
+        data-testid="add-exercise"
+        onClick={() => setAdding(true)}
+      >
+        <PlusIcon />
+      </button>
 
       <Sheet
         open={settings}

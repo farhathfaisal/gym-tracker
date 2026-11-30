@@ -8,18 +8,14 @@ import {
   displaySxr,
   formatWeight,
   parseWeightInput,
-  previousWeight,
   stepWeight,
-  type Day,
   type Entry,
 } from "@/lib/domain";
 import { haptic } from "@/lib/haptics";
 import type { GymController } from "@/lib/controller";
 
 export function ExerciseRow({
-  day,
   entry,
-  days,
   api,
   onSxr,
   onHistory,
@@ -27,9 +23,7 @@ export function ExerciseRow({
   onDragStart,
   onDragEnd,
 }: {
-  day: Day;
   entry: Entry;
-  days: Day[];
   api: GymController;
   onSxr: () => void;
   onHistory: () => void;
@@ -43,9 +37,6 @@ export function ExerciseRow({
   const openRef = useRef(false);
   const [draft, setDraft] = useState<string | null>(null);
   const [pop, setPop] = useState(false);
-  const previous = entry.exerciseId
-    ? previousWeight(days, entry.exerciseId, day, entry.position)
-    : null;
   const note = displayNote(entry.notes);
   const shown = draft ?? formatWeight(entry.weight);
 
@@ -119,8 +110,6 @@ export function ExerciseRow({
     haptic("select");
   }
 
-  const hint = hintText(entry, previous, day.date);
-
   return (
     <Reorder.Item
       as="div"
@@ -145,23 +134,17 @@ export function ExerciseRow({
       <div className="entry-front" ref={frontRef} onPointerDown={onPointerDown}>
         <button
           type="button"
-          className="check-btn"
-          aria-pressed={entry.done}
-          aria-label={entry.done ? `Mark ${entry.name} not done` : `Mark ${entry.name} done`}
-          data-testid="check"
-          onClick={() => {
-            const next = !entry.done;
-            if (next) setPop(true);
-            api.setDone(entry.id, next);
-            haptic("tick");
+          className="handle"
+          data-nodrag
+          aria-label={`Reorder ${entry.name}`}
+          data-testid="reorder-handle"
+          onPointerDown={(event) => {
+            event.stopPropagation();
+            onDragStart();
+            controls.start(event);
           }}
         >
-          <span
-            className={pop ? "check on pop" : entry.done ? "check on" : "check"}
-            onAnimationEnd={() => setPop(false)}
-          >
-            {entry.done ? <CheckMark /> : null}
-          </span>
+          <GripIcon />
         </button>
         <div className="entry-body">
           <div className="name-line">
@@ -176,7 +159,6 @@ export function ExerciseRow({
             <button type="button" className="sxr-btn" data-testid="sxr" onClick={onSxr}>
               {displaySxr(entry.sxr)}
             </button>
-            {hint ? <span className={hint.up ? "hint up" : "hint"}>{hint.text}</span> : null}
           </div>
           {note ? <div className="note">{note}</div> : null}
           <div className="weight-row">
@@ -228,33 +210,25 @@ export function ExerciseRow({
         </div>
         <button
           type="button"
-          className="handle"
-          data-nodrag
-          aria-label={`Reorder ${entry.name}`}
-          data-testid="reorder-handle"
-          onPointerDown={(event) => {
-            event.stopPropagation();
-            onDragStart();
-            controls.start(event);
+          className="check-btn"
+          aria-pressed={entry.done}
+          aria-label={entry.done ? `Mark ${entry.name} not done` : `Mark ${entry.name} done`}
+          data-testid="check"
+          onClick={() => {
+            const next = !entry.done;
+            if (next) setPop(true);
+            api.setDone(entry.id, next);
+            haptic("tick");
           }}
         >
-          <GripIcon />
+          <span
+            className={pop ? "check on pop" : entry.done ? "check on" : "check"}
+            onAnimationEnd={() => setPop(false)}
+          >
+            {entry.done ? <CheckMark /> : null}
+          </span>
         </button>
       </div>
     </Reorder.Item>
   );
-}
-
-function hintText(
-  entry: Entry,
-  previous: { weight: number; date: string } | null,
-  dayDate: string,
-): { text: string; up: boolean } | null {
-  if (!previous) return null;
-  const last = formatWeight(previous.weight);
-  if (entry.weight == null || previous.date === dayDate || entry.weight === previous.weight) {
-    return { text: `Last ${last}`, up: false };
-  }
-  if (entry.weight > previous.weight) return { text: `Up from ${last}`, up: true };
-  return { text: `Down from ${last}`, up: false };
 }

@@ -178,7 +178,7 @@ export function HomeScreen() {
             if (!day) return;
             haptic("select");
             setCreating(false);
-            router.push(`/day/${day.id}/edit`);
+            router.push(`/day/${day.id}`);
           }}
         >
           Start workout
