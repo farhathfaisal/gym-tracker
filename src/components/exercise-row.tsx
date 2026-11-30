@@ -2,7 +2,7 @@
 
 import { Reorder, useDragControls } from "framer-motion";
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { CheckMark, GripIcon } from "@/components/icons";
+import { CheckMark, GripIcon, InfoIcon } from "@/components/icons";
 import {
   displayNote,
   displaySxr,
@@ -19,6 +19,7 @@ export function ExerciseRow({
   api,
   onSxr,
   onHistory,
+  onEdit,
   onReplace,
   onDragStart,
   onDragEnd,
@@ -27,6 +28,7 @@ export function ExerciseRow({
   api: GymController;
   onSxr: () => void;
   onHistory: () => void;
+  onEdit: () => void;
   onReplace: () => void;
   onDragStart: () => void;
   onDragEnd: () => void;
@@ -78,11 +80,7 @@ export function ExerciseRow({
     function up() {
       if (locked === "x") {
         const x = xRef.current;
-        if (x < -100) {
-          setX(-140, true);
-          haptic("warn");
-          api.deleteEntry(entry.id);
-        } else if (x < -48) {
+        if (x < -48) {
           openRef.current = true;
           setX(-88, true);
         } else {
@@ -122,14 +120,15 @@ export function ExerciseRow({
     >
       <button
         type="button"
-        className="entry-delete"
-        aria-label={`Delete ${entry.name}`}
+        className="entry-edit"
+        aria-label={`Edit ${entry.name}`}
         onClick={() => {
-          haptic("warn");
-          api.deleteEntry(entry.id);
+          openRef.current = false;
+          setX(0, true);
+          onEdit();
         }}
       >
-        Delete
+        Edit
       </button>
       <div className="entry-front" ref={frontRef} onPointerDown={onPointerDown}>
         <button
@@ -150,6 +149,14 @@ export function ExerciseRow({
           <div className="name-line">
             <button type="button" className="name-btn" onClick={onHistory}>
               {entry.name}
+            </button>
+            <button
+              type="button"
+              className="info-btn"
+              aria-label={`Info for ${entry.name}`}
+              onClick={onHistory}
+            >
+              <InfoIcon />
             </button>
             <button type="button" className="replace-link" onClick={onReplace}>
               Replace

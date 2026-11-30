@@ -540,12 +540,14 @@ button {
 
 .entry {
   position: relative;
-  background: var(--red);
+  background: var(--accent);
 }
 
-.entry-delete {
+.entry-edit {
   position: absolute;
-  inset: 0 0 0 auto;
+  top: 0;
+  right: 0;
+  bottom: 0;
   width: 88px;
   display: flex;
   align-items: center;
@@ -553,6 +555,16 @@ button {
   color: white;
   font-size: 15px;
   font-weight: 600;
+  background: var(--accent);
+}
+
+.info-btn {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  flex: none;
 }
 
 .entry-front {

@@ -31,6 +31,8 @@ export function DayScreen({ id }: { id: string }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [adding, setAdding] = useState(false);
   const [replacingId, setReplacingId] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [confirmRemove, setConfirmRemove] = useState(false);
   const [sxrEntry, setSxrEntry] = useState<string | null>(null);
   const [customSxr, setCustomSxr] = useState("");
   const [historyId, setHistoryId] = useState<string | null>(null);
@@ -79,6 +81,7 @@ export function DayScreen({ id }: { id: string }) {
     ? weightSeries(gym.days, historyEntry.exerciseId)
     : [];
   const focusName = day.focus ?? "Workout";
+  const editing = day.entries.find((entry) => entry.id === editingId) ?? null;
 
   function finishDrag() {
     gym.api.reorder(day!.id, orderRef.current);
@@ -97,9 +100,7 @@ export function DayScreen({ id }: { id: string }) {
           <strong>Workouts</strong>
         </button>
         <div className="nav-title">{focusName}</div>
-        <button type="button" className="nav-btn" onClick={() => setSettings(true)}>
-          Edit
-        </button>
+        <span className="nav-btn" />
       </header>
       <div className="scroller with-fab" onScroll={onScroll}>
         <h1 className="large-title">{focusName}</h1>
@@ -137,6 +138,10 @@ export function DayScreen({ id }: { id: string }) {
                   setCustomSxr(entry.sxr ?? "");
                 }}
                 onHistory={() => setHistoryId(entry.id)}
+                onEdit={() => {
+                  setConfirmRemove(false);
+                  setEditingId(entry.id);
+                }}
                 onReplace={() => setReplacingId(entry.id)}
                 onDragStart={() => undefined}
                 onDragEnd={finishDrag}
@@ -211,6 +216,63 @@ export function DayScreen({ id }: { id: string }) {
             Delete workout
           </button>
         )}
+      </Sheet>
+
+      <Sheet
+        open={editing != null}
+        title={editing?.name ?? "Exercise"}
+        onClose={() => {
+          setEditingId(null);
+          setConfirmRemove(false);
+        }}
+      >
+        {editing && confirmRemove ? (
+          <>
+            <p className="empty-copy">Remove {editing.name} from this workout?</p>
+            <button
+              type="button"
+              className="account danger"
+              onClick={() => {
+                gym.api.deleteEntry(editing.id);
+                haptic("warn");
+                setEditingId(null);
+                setConfirmRemove(false);
+              }}
+            >
+              Remove exercise
+            </button>
+            <button type="button" className="account" onClick={() => setConfirmRemove(false)}>
+              Cancel
+            </button>
+          </>
+        ) : null}
+        {editing && !confirmRemove ? (
+          <>
+            <button
+              type="button"
+              className="account"
+              onClick={() => {
+                setHistoryId(editing.id);
+                setEditingId(null);
+              }}
+            >
+              Exercise info
+            </button>
+            <button
+              type="button"
+              className="account"
+              onClick={() => {
+                setReplacingId(editing.id);
+                setEditingId(null);
+              }}
+            >
+              Replace exercise
+            </button>
+            <button type="button" className="account danger" onClick={() => setConfirmRemove(true)}>
+              Remove from workout
+            </button>
+          </>
+        ) : null}
       </Sheet>
 
       <Sheet
