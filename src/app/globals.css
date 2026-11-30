@@ -558,13 +558,35 @@ button {
   background: var(--accent);
 }
 
-.info-btn {
-  width: 28px;
-  height: 28px;
-  display: grid;
-  place-items: center;
+.undo-bar {
+  position: absolute;
+  left: 16px;
+  right: 88px;
+  bottom: calc(var(--safe-bottom) + 28px);
+  z-index: 7;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 8px 8px 16px;
+  border-radius: 14px;
+  background: var(--label);
+  color: var(--bg);
+  box-shadow: var(--shadow);
+}
+
+.undo-bar span {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.undo-bar button {
   color: var(--accent);
-  flex: none;
+  font-size: 16px;
+  font-weight: 600;
+  min-height: 36px;
+  padding: 0 10px;
 }
 
 .entry-front {

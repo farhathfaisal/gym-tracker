@@ -145,7 +145,7 @@ describe("controller", () => {
   });
 
   it("reorders, deletes, and adds an exercise with the last weight", async () => {
-    const { controller, repo } = harness();
+    const { controller, repo, runScheduled } = harness();
     await controller.load();
     const day = controller.getState().days.find((item) => item.id === "day-today")!;
     const ids = [...day.entries].sort((a, b) => a.position - b.position).map((entry) => entry.id);
@@ -161,6 +161,11 @@ describe("controller", () => {
     ).toEqual(reversed);
 
     controller.deleteEntry(reversed[0]);
+    expect(controller.getState().undo?.entryId).toBe(reversed[0]);
+    expect(repo.peek().days.find((item) => item.id === day.id)!.entries.some((entry) => entry.id === reversed[0])).toBe(
+      true,
+    );
+    await runScheduled();
     await controller.settled();
     expect(repo.peek().days.find((item) => item.id === day.id)!.entries.some((entry) => entry.id === reversed[0])).toBe(
       false,
@@ -176,6 +181,23 @@ describe("controller", () => {
     expect(created?.sxr).toBe("3 x 8-10");
     await controller.settled();
     expect(repo.peek().exercises.some((exercise) => exercise.name === "Face Pull")).toBe(true);
+  });
+
+  it("undo puts a removed exercise back in the same spot", async () => {
+    const { controller, repo } = harness();
+    await controller.load();
+    const day = controller.getState().days.find((item) => item.id === "day-today")!;
+    const entry = [...day.entries].sort((a, b) => a.position - b.position)[0]!;
+    controller.deleteEntry(entry.id);
+    expect(controller.getState().days.find((item) => item.id === day.id)!.entries.some((item) => item.id === entry.id)).toBe(
+      false,
+    );
+    controller.undoDelete();
+    const restored = controller.getState().days.find((item) => item.id === day.id)!.entries.find((item) => item.id === entry.id);
+    expect(restored?.name).toBe(entry.name);
+    expect(restored?.position).toBe(entry.position);
+    expect(controller.getState().undo).toBeNull();
+    expect(repo.peek().days.find((item) => item.id === day.id)!.entries.some((item) => item.id === entry.id)).toBe(true);
   });
 
   it("replaces an exercise in place and keeps its spot", async () => {

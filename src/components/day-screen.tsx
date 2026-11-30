@@ -153,6 +153,14 @@ export function DayScreen({ id }: { id: string }) {
           <p className="empty-copy">Add the first exercise for this session.</p>
         ) : null}
       </div>
+      {gym.undo ? (
+        <div className="undo-bar" role="status">
+          <span>Removed {gym.undo.name}</span>
+          <button type="button" onClick={() => gym.api.undoDelete()}>
+            Undo
+          </button>
+        </div>
+      ) : null}
       <button
         type="button"
         className="fab"

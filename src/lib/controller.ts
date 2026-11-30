@@ -22,6 +22,7 @@ export type GymState = Snapshot & {
   pending: number;
   sync: SyncStatus;
   error: string | null;
+  undo: { entryId: string; name: string } | null;
 };
 
 type Schedule = (ms: number, fn: () => void) => () => void;
@@ -53,6 +54,7 @@ export type GymController = {
   updateExercise: (exerciseId: string, patch: { name?: string; focus?: string | null }) => void;
   reorder: (dayId: string, ids: string[]) => void;
   deleteEntry: (entryId: string) => void;
+  undoDelete: () => void;
   replaceEntry: (entryId: string, exercise: Exercise) => void;
   addEntry: (dayId: string, exercise: Exercise) => Entry | null;
   createExercise: (name: string, focus: string | null) => Exercise | null;
@@ -68,6 +70,7 @@ export const initialGymState: GymState = {
   pending: 0,
   sync: "idle",
   error: null,
+  undo: null,
 };
 
 function sameIds(a: string[], b: string[]): boolean {
@@ -88,6 +91,8 @@ export function createController(options: ControllerOptions): GymController {
   const queueKey = `${options.storageKey}.queue`;
 
   let state: GymState = initialGymState;
+  let undoEntry: Entry | null = null;
+  let cancelUndo = () => {};
   let queue: Op[] = [];
   let attempt = 0;
   let cancelDebounce = () => {};
@@ -138,15 +143,39 @@ export function createController(options: ControllerOptions): GymController {
     for (const listener of listeners) listener();
   }
 
+  function withoutUndo(snapshot: Snapshot): Snapshot {
+    if (!undoEntry) return snapshot;
+    const removed = undoEntry;
+    return {
+      ...snapshot,
+      days: snapshot.days.map((day) =>
+        day.id === removed.dayId
+          ? { ...day, entries: day.entries.filter((entry) => entry.id !== removed.id) }
+          : day,
+      ),
+    };
+  }
+
   function publish(next: Snapshot, persistCache = true) {
+    const shown = withoutUndo(next);
     state = {
       ...state,
-      days: next.days,
-      exercises: next.exercises,
+      days: shown.days,
+      exercises: shown.exercises,
       status: "ready",
       error: null,
     };
     emit(persistCache);
+  }
+
+  function finalizeUndo() {
+    const entry = undoEntry;
+    if (!entry) return;
+    undoEntry = null;
+    cancelUndo();
+    cancelUndo = () => {};
+    state = { ...state, undo: null };
+    commit({ kind: "delete-entry", id: entry.id }, "now");
   }
 
   async function doFlush() {
@@ -171,7 +200,7 @@ export function createController(options: ControllerOptions): GymController {
         writeQueue();
       }
       try {
-        const fresh = arrangeSnapshot(await options.repo.load());
+        const fresh = withoutUndo(arrangeSnapshot(await options.repo.load()));
         if (queue.length === 0) {
           state = {
             ...state,
@@ -279,7 +308,7 @@ export function createController(options: ControllerOptions): GymController {
       const stored = readStored();
       queue = stored.queue;
       if (stored.snapshot) {
-        const arranged = arrangeSnapshot(stored.snapshot);
+        const arranged = withoutUndo(arrangeSnapshot(stored.snapshot));
         state = {
           ...state,
           days: arranged.days,
@@ -296,7 +325,7 @@ export function createController(options: ControllerOptions): GymController {
       }
       if (queue.length === 0) {
         try {
-          const fresh = arrangeSnapshot(await options.repo.load());
+          const fresh = withoutUndo(arrangeSnapshot(await options.repo.load()));
           if (queue.length === 0) {
             state = {
               ...state,
@@ -424,8 +453,42 @@ export function createController(options: ControllerOptions): GymController {
       commit({ kind: "reorder", dayId, ids }, "now");
     },
     deleteEntry(entryId) {
-      if (!findEntry(state.days, entryId)) return;
-      commit({ kind: "delete-entry", id: entryId }, "now");
+      const found = findEntry(state.days, entryId);
+      if (!found) return;
+      finalizeUndo();
+      const entry = found.entry;
+      const next = applyOp(
+        { days: state.days, exercises: state.exercises },
+        { kind: "delete-entry", id: entryId },
+      );
+      undoEntry = entry;
+      cancelUndo();
+      cancelUndo = schedule(8000, () => finalizeUndo());
+      state = {
+        ...state,
+        days: next.days,
+        exercises: next.exercises,
+        undo: { entryId: entry.id, name: entry.name },
+      };
+      emit(true);
+    },
+    undoDelete() {
+      const entry = undoEntry;
+      if (!entry) return;
+      undoEntry = null;
+      cancelUndo();
+      cancelUndo = () => {};
+      const next = applyOp(
+        { days: state.days, exercises: state.exercises },
+        { kind: "create-entry", entry },
+      );
+      state = {
+        ...state,
+        days: next.days,
+        exercises: next.exercises,
+        undo: null,
+      };
+      emit(true);
     },
     replaceEntry(entryId, exercise) {
       const found = findEntry(state.days, entryId);

@@ -2,7 +2,7 @@
 
 import { Reorder, useDragControls } from "framer-motion";
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { CheckMark, GripIcon, InfoIcon } from "@/components/icons";
+import { CheckMark, GripIcon } from "@/components/icons";
 import {
   displayNote,
   displaySxr,
@@ -149,14 +149,6 @@ export function ExerciseRow({
           <div className="name-line">
             <button type="button" className="name-btn" onClick={onHistory}>
               {entry.name}
-            </button>
-            <button
-              type="button"
-              className="info-btn"
-              aria-label={`Info for ${entry.name}`}
-              onClick={onHistory}
-            >
-              <InfoIcon />
             </button>
             <button type="button" className="replace-link" onClick={onReplace}>
               Replace
