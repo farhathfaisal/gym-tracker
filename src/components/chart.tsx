@@ -11,7 +11,7 @@ export function WeightChart({
 }) {
   const geometry = chartGeometry(points, 320, 168);
   if (!geometry || points.length === 0) {
-    return <p className="empty-copy">No weight logged yet.</p>;
+    return <p className="text-sm text-muted-foreground">No weight logged yet.</p>;
   }
   const path = geometry.coords
     .map((point, index) => `${index === 0 ? "M" : "L"}${point.x.toFixed(1)} ${point.y.toFixed(1)}`)
@@ -25,19 +25,34 @@ export function WeightChart({
       : `${formatWeight(last.weight)} kg · ${delta >= 0 ? "up" : "down"} ${formatWeight(Math.abs(delta))} since ${formatDay(first.date, today)}`;
 
   return (
-    <>
-      <p className="chart-caption">{caption}</p>
-      <div className="chart-card">
-        <svg viewBox="0 0 320 168" role="img" aria-label="Weight over time">
+    <div className="flex flex-col gap-3">
+      <p className="text-sm text-muted-foreground">{caption}</p>
+      <div className="overflow-hidden rounded-2xl border border-border/70 bg-card/80 p-2">
+        <svg viewBox="0 0 320 168" role="img" aria-label="Weight over time" className="w-full text-foreground">
           <text x="8" y="22" fill="currentColor" opacity="0.45" fontSize="11">
             {formatWeight(geometry.max)}
           </text>
           <text x="8" y="150" fill="currentColor" opacity="0.45" fontSize="11">
             {formatWeight(geometry.min)}
           </text>
-          <path d={path} fill="none" stroke="var(--accent)" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
+          <path
+            d={path}
+            fill="none"
+            stroke="var(--lime)"
+            strokeWidth="2.5"
+            strokeLinejoin="round"
+            strokeLinecap="round"
+          />
           {geometry.coords.map((point) => (
-            <circle key={point.date} cx={point.x} cy={point.y} r="3.5" fill="var(--elevated)" stroke="var(--accent)" strokeWidth="2" />
+            <circle
+              key={point.date}
+              cx={point.x}
+              cy={point.y}
+              r="3.5"
+              fill="var(--card)"
+              stroke="var(--lime)"
+              strokeWidth="2"
+            />
           ))}
           <text x={geometry.coords[0].x} y="164" textAnchor="middle" fill="currentColor" opacity="0.45" fontSize="11">
             {formatDay(points[0].date, today).replace("Today", "Now")}
@@ -56,6 +71,6 @@ export function WeightChart({
           ) : null}
         </svg>
       </div>
-    </>
+    </div>
   );
 }
