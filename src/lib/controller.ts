@@ -178,6 +178,12 @@ export function createController(options: ControllerOptions): GymController {
     commit({ kind: "delete-entry", id: entry.id }, "now");
   }
 
+  function reconcile(snapshot: Snapshot): Snapshot {
+    let next = snapshot;
+    for (const op of queue) next = applyOp(next, op);
+    return withoutUndo(next);
+  }
+
   async function doFlush() {
     if (queue.length === 0) {
       state = { ...state, sync: "idle", pending: 0, error: null };
@@ -192,31 +198,38 @@ export function createController(options: ControllerOptions): GymController {
     state = { ...state, sync: "saving", pending: queue.length };
     emit(false);
     try {
-      while (queue.length > 0) {
-        if (!online()) throw new Error("offline");
-        await options.repo.apply(queue[0]);
-        queue = queue.slice(1);
-        attempt = 0;
-        writeQueue();
-      }
-      try {
-        const fresh = withoutUndo(arrangeSnapshot(await options.repo.load()));
-        if (queue.length === 0) {
+      // Keep draining until a reload observes no new concurrent edits.
+      for (;;) {
+        while (queue.length > 0) {
+          if (!online()) throw new Error("offline");
+          // Hold the exact op object we send. If a concurrent edit merges a newer
+          // patch into this slot, mergeQueue replaces the head with a new object —
+          // keep that head so the newer values are still flushed.
+          const op = queue[0];
+          await options.repo.apply(op);
+          if (queue[0] === op) queue = queue.slice(1);
+          attempt = 0;
+          writeQueue();
+        }
+        try {
+          const fresh = arrangeSnapshot(await options.repo.load());
+          const reconciled = reconcile(fresh);
           state = {
             ...state,
-            days: fresh.days,
-            exercises: fresh.exercises,
+            days: reconciled.days,
+            exercises: reconciled.exercises,
             status: "ready",
           };
           writeCache();
+        } catch {
+          /* Local state already has the edit. A failed reload must not drop it. */
         }
-      } catch {
-        /* Local state already has the edit. A failed reload must not drop it. */
+        if (queue.length === 0) break;
       }
       state = {
         ...state,
-        sync: queue.length === 0 ? "idle" : "saving",
-        pending: queue.length,
+        sync: "idle",
+        pending: 0,
         error: null,
         status: "ready",
       };
@@ -325,20 +338,19 @@ export function createController(options: ControllerOptions): GymController {
       }
       if (queue.length === 0) {
         try {
-          const fresh = withoutUndo(arrangeSnapshot(await options.repo.load()));
-          if (queue.length === 0) {
-            state = {
-              ...state,
-              days: fresh.days,
-              exercises: fresh.exercises,
-              status: "ready",
-              sync: "idle",
-              error: null,
-              pending: 0,
-            };
-            writeCache();
-            emit(false);
-          }
+          const fresh = arrangeSnapshot(await options.repo.load());
+          const reconciled = reconcile(fresh);
+          state = {
+            ...state,
+            days: reconciled.days,
+            exercises: reconciled.exercises,
+            status: "ready",
+            sync: queue.length === 0 ? "idle" : "saving",
+            error: null,
+            pending: queue.length,
+          };
+          writeCache();
+          emit(false);
         } catch (error) {
           const locked = error instanceof Error && error.message === "locked";
           if (locked || !stored.snapshot) {

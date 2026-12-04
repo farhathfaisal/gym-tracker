@@ -110,6 +110,72 @@ describe("controller", () => {
     );
   });
 
+  it("keeps a weight change made while the previous save is still in flight", async () => {
+    const now = new Date("2026-11-16T22:30:00.000Z");
+    const today = melbourneToday(now);
+    const repo = createMockRepository(buildSeed(today), { latencyMs: 40 });
+    const controller = createController({
+      repo,
+      storage: memoryKv(),
+      storageKey: "race",
+      now: () => now,
+      online: () => true,
+      debounceMs: 10_000,
+      schedule: () => () => {},
+    });
+    await controller.load();
+    const entry = controller.getState().days[0].entries[0];
+    controller.setWeight(entry.id, 100);
+    const flush = controller.flush();
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    controller.setWeight(entry.id, 107.5);
+    expect(
+      controller.getState().days.flatMap((day) => day.entries).find((item) => item.id === entry.id)?.weight,
+    ).toBe(107.5);
+    await flush;
+    await controller.settled();
+    expect(
+      controller.getState().days.flatMap((day) => day.entries).find((item) => item.id === entry.id)?.weight,
+    ).toBe(107.5);
+    expect(repo.peek().days.flatMap((day) => day.entries).find((item) => item.id === entry.id)?.weight).toBe(
+      107.5,
+    );
+    expect(controller.getState().pending).toBe(0);
+  });
+
+  it("rebases pending edits onto a server reload that raced a new change", async () => {
+    const now = new Date("2026-11-16T22:30:00.000Z");
+    const today = melbourneToday(now);
+    const repo = createMockRepository(buildSeed(today), { latencyMs: 30 });
+    const controller = createController({
+      repo,
+      storage: memoryKv(),
+      storageKey: "rebase",
+      now: () => now,
+      online: () => true,
+      debounceMs: 10_000,
+      schedule: () => () => {},
+    });
+    await controller.load();
+    const entry = controller.getState().days[0].entries.find((item) => !item.done)!;
+    controller.setDone(entry.id, true);
+    const flush = controller.flush();
+    await new Promise((resolve) => setTimeout(resolve, 45));
+    controller.setWeight(entry.id, 55);
+    await flush;
+    await controller.settled();
+    const local = controller
+      .getState()
+      .days.flatMap((day) => day.entries)
+      .find((item) => item.id === entry.id)!;
+    expect(local.done).toBe(true);
+    expect(local.weight).toBe(55);
+    const stored = repo.peek().days.flatMap((day) => day.entries).find((item) => item.id === entry.id)!;
+    expect(stored.done).toBe(true);
+    expect(stored.weight).toBe(55);
+    expect(controller.getState().pending).toBe(0);
+  });
+
   it("reloads a pending edit from storage before the server has it", async () => {
     const now = new Date("2026-11-16T22:30:00.000Z");
     const today = melbourneToday(now);
