@@ -2,9 +2,16 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type UIEvent } from "react";
+import { AppSheet } from "@/components/app-sheet";
 import { ChevronLeft, PlusIcon } from "@/components/icons";
-import { Sheet } from "@/components/sheet";
 import { useGym } from "@/components/providers";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
+import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Separator } from "@/components/ui/separator";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { FOCUSES, type Exercise } from "@/lib/domain";
 import { haptic } from "@/lib/haptics";
 
@@ -50,63 +57,98 @@ export function ExerciseLibraryScreen({ embedded = false }: { embedded?: boolean
     <div className="screen">
       <header className="nav">
         {embedded ? (
-          <span className="nav-btn" />
+          <span className="w-20" />
         ) : (
-          <button type="button" className="nav-btn" onClick={() => router.push("/")}>
+          <Button
+            type="button"
+            variant="ghost"
+            size="lg"
+            className="h-10 gap-1 px-2"
+            onClick={() => router.push("/")}
+          >
             <ChevronLeft />
             <strong>Workouts</strong>
-          </button>
+          </Button>
         )}
         <div className="nav-title">Exercises</div>
-        <span className="nav-btn" />
+        <span className="w-20" />
       </header>
       <div className="scroller with-fab" onScroll={onScroll}>
-        <h1 className="large-title">Exercises</h1>
-        <p className="progress-line">Names and muscle groups used across your workouts.</p>
-        <div className="picker-tools library-tools">
-          <input
-            className="search"
+        <div className="flex flex-col gap-3 pb-2">
+          <h1 className="font-heading text-3xl font-bold tracking-tight">Exercises</h1>
+          <p className="text-sm text-muted-foreground">
+            Names and muscle groups used across your workouts.
+          </p>
+          <Input
+            className="h-11 text-base"
             placeholder="Search exercises"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
-          <div className="chips muscle-chips" role="tablist" aria-label="Muscle group">
+          <ToggleGroup
+            value={[muscle]}
+            deselectable={false}
+            spacing={2}
+            className="flex w-full flex-wrap"
+            aria-label="Muscle group"
+            onValueChange={(value) => {
+              const next = value[0];
+              if (next) setMuscle(next);
+            }}
+          >
             {["All", ...FOCUSES].map((name) => (
-              <button
-                key={name}
-                type="button"
-                className="chip"
-                aria-pressed={muscle === name}
-                onClick={() => setMuscle(name)}
-              >
+              <ToggleGroupItem key={name} value={name} className="h-9 gap-1.5 px-3 text-sm">
                 {name === "All" ? null : <span className="dot" data-focus={name} />}
                 {name}
-              </button>
+              </ToggleGroupItem>
             ))}
-          </div>
+          </ToggleGroup>
         </div>
-        {sections.map((section) => (
-          <div key={section.name}>
-            {muscle === "All" ? <p className="inset-label">{section.name}</p> : null}
-            <div className="group library-group">
-              {section.exercises.map((exercise) => (
-                <button
-                  key={exercise.id}
-                  type="button"
-                  className="library-row"
-                  onClick={() => setEditingId(exercise.id)}
-                >
-                  <span className="dot" data-focus={exercise.focus ?? ""} />
-                  <span className="manage-copy">
-                    <span className="manage-name">{exercise.name}</span>
-                    <span className="manage-meta">{usageLabel(gym.days, exercise.id)}</span>
-                  </span>
-                </button>
-              ))}
+
+        <div className="mt-4 flex flex-col gap-4">
+          {sections.map((section, index) => (
+            <div key={section.name} className="flex flex-col gap-2">
+              {muscle === "All" ? (
+                <>
+                  {index > 0 ? <Separator /> : null}
+                  <p className="text-xs font-medium text-muted-foreground">{section.name}</p>
+                </>
+              ) : null}
+              <div className="flex flex-col gap-2">
+                {section.exercises.map((exercise) => (
+                  <Button
+                    key={exercise.id}
+                    type="button"
+                    variant="secondary"
+                    size="lg"
+                    className="h-auto min-h-14 w-full justify-start gap-3 px-3 py-3 text-left"
+                    onClick={() => setEditingId(exercise.id)}
+                  >
+                    <span className="dot shrink-0" data-focus={exercise.focus ?? ""} />
+                    <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                      <span className="font-heading text-base font-semibold tracking-tight">
+                        {exercise.name}
+                      </span>
+                      <span className="text-xs text-muted-foreground">
+                        {usageLabel(gym.days, exercise.id)}
+                      </span>
+                    </span>
+                    {exercise.focus ? <Badge variant="outline">{exercise.focus}</Badge> : null}
+                  </Button>
+                ))}
+              </div>
             </div>
-          </div>
-        ))}
-        {matches.length === 0 ? <p className="empty-copy">No exercises in this group.</p> : null}
+          ))}
+        </div>
+
+        {matches.length === 0 ? (
+          <Empty className="mt-6 border-0 px-0">
+            <EmptyHeader>
+              <EmptyTitle>No exercises</EmptyTitle>
+              <EmptyDescription>No exercises in this group.</EmptyDescription>
+            </EmptyHeader>
+          </Empty>
+        ) : null}
       </div>
       <button
         type="button"
@@ -116,7 +158,11 @@ export function ExerciseLibraryScreen({ embedded = false }: { embedded?: boolean
       >
         <PlusIcon />
       </button>
-      <Sheet open={editing != null} title={editing?.name ?? "Exercise"} onClose={() => setEditingId(null)}>
+      <AppSheet
+        open={editing != null}
+        title={editing?.name ?? "Exercise"}
+        onClose={() => setEditingId(null)}
+      >
         {editing ? (
           <ExerciseDetails
             key={editing.id}
@@ -129,8 +175,8 @@ export function ExerciseLibraryScreen({ embedded = false }: { embedded?: boolean
             }}
           />
         ) : null}
-      </Sheet>
-      <Sheet open={creating} title="New exercise" onClose={() => setCreating(false)}>
+      </AppSheet>
+      <AppSheet open={creating} title="New exercise" onClose={() => setCreating(false)}>
         <NewExercise
           initialFocus={muscle === "All" ? "Chest" : muscle}
           onCreate={(name, focus) => {
@@ -140,7 +186,7 @@ export function ExerciseLibraryScreen({ embedded = false }: { embedded?: boolean
             if (created) setEditingId(created.id);
           }}
         />
-      </Sheet>
+      </AppSheet>
     </div>
   );
 }
@@ -165,33 +211,42 @@ function ExerciseDetails({
 }) {
   const [name, setName] = useState(exercise.name);
   return (
-    <>
-      <div className="field">
-        <label htmlFor="library-name">Name</label>
-        <input
+    <div className="flex flex-col gap-4">
+      <Field>
+        <FieldLabel htmlFor="library-name">Name</FieldLabel>
+        <Input
           id="library-name"
+          className="h-11 text-base font-heading"
           value={name}
           onChange={(event) => setName(event.target.value)}
           onBlur={() => onName(name)}
         />
+      </Field>
+      <div className="flex flex-col gap-2">
+        <p className="text-xs font-medium text-muted-foreground">Muscle group</p>
+        <ToggleGroup
+          value={exercise.focus ? [exercise.focus] : []}
+          deselectable={false}
+          spacing={2}
+          className="flex w-full flex-wrap"
+          aria-label="Muscle group"
+          onValueChange={(value) => {
+            const next = value[0];
+            if (next) onFocus(next);
+          }}
+        >
+          {FOCUSES.map((focus) => (
+            <ToggleGroupItem key={focus} value={focus} className="h-10 gap-1.5 px-3 text-sm">
+              <span className="dot" data-focus={focus} />
+              {focus}
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
       </div>
-      <p className="inset-label">Muscle group</p>
-      <div className="focus-grid">
-        {FOCUSES.map((focus) => (
-          <button
-            key={focus}
-            type="button"
-            className="chip"
-            aria-pressed={exercise.focus === focus}
-            onClick={() => onFocus(focus)}
-          >
-            <span className="dot" data-focus={focus} />
-            {focus}
-          </button>
-        ))}
-      </div>
-      <p className="empty-copy">{usage}. A change here shows up in every workout that uses it.</p>
-    </>
+      <FieldDescription>
+        {usage}. A change here shows up in every workout that uses it.
+      </FieldDescription>
+    </div>
   );
 }
 
@@ -205,40 +260,48 @@ function NewExercise({
   const [name, setName] = useState("");
   const [focus, setFocus] = useState(initialFocus);
   return (
-    <>
-      <div className="field">
-        <label htmlFor="new-exercise-name">Name</label>
-        <input
+    <div className="flex flex-col gap-4">
+      <Field>
+        <FieldLabel htmlFor="new-exercise-name">Name</FieldLabel>
+        <Input
           id="new-exercise-name"
+          className="h-11 text-base font-heading"
           value={name}
           autoFocus
           placeholder="DB Shoulder Press"
           onChange={(event) => setName(event.target.value)}
         />
+      </Field>
+      <div className="flex flex-col gap-2">
+        <p className="text-xs font-medium text-muted-foreground">Muscle group</p>
+        <ToggleGroup
+          value={[focus]}
+          deselectable={false}
+          spacing={2}
+          className="flex w-full flex-wrap"
+          aria-label="Muscle group"
+          onValueChange={(value) => {
+            const next = value[0];
+            if (next) setFocus(next);
+          }}
+        >
+          {FOCUSES.map((item) => (
+            <ToggleGroupItem key={item} value={item} className="h-10 gap-1.5 px-3 text-sm">
+              <span className="dot" data-focus={item} />
+              {item}
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
       </div>
-      <p className="inset-label">Muscle group</p>
-      <div className="focus-grid">
-        {FOCUSES.map((item) => (
-          <button
-            key={item}
-            type="button"
-            className="chip"
-            aria-pressed={focus === item}
-            onClick={() => setFocus(item)}
-          >
-            <span className="dot" data-focus={item} />
-            {item}
-          </button>
-        ))}
-      </div>
-      <button
+      <Button
         type="button"
-        className="account"
+        size="lg"
+        className="h-11 w-full"
         disabled={!name.trim()}
         onClick={() => onCreate(name.trim(), focus)}
       >
         Save exercise
-      </button>
-    </>
+      </Button>
+    </div>
   );
 }

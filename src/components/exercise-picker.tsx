@@ -1,6 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
+import { Input } from "@/components/ui/input";
+import { Separator } from "@/components/ui/separator";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { FOCUSES, type Exercise } from "@/lib/domain";
 
 export function ExercisePicker({
@@ -50,61 +56,90 @@ export function ExercisePicker({
   const createFocus = muscle === "All" ? dayFocus : muscle;
 
   return (
-    <>
-      <div className="picker-tools">
-        <input
-          className="search"
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3">
+        <Input
+          className="h-11 text-base"
           placeholder="Search or create"
           value={query}
           autoFocus
           data-testid="exercise-search"
           onChange={(event) => setQuery(event.target.value)}
         />
-        <div className="chips muscle-chips" role="tablist" aria-label="Muscle group">
+        <ToggleGroup
+          value={[muscle]}
+          deselectable={false}
+          spacing={2}
+          className="flex w-full flex-wrap"
+          aria-label="Muscle group"
+          onValueChange={(value) => {
+            const next = value[0];
+            if (next) setMuscle(next);
+          }}
+        >
           {["All", ...muscleOrder].map((name) => (
-            <button
-              key={name}
-              type="button"
-              className="chip"
-              aria-pressed={muscle === name}
-              onClick={() => setMuscle(name)}
-            >
+            <ToggleGroupItem key={name} value={name} className="h-9 gap-1.5 px-3 text-sm">
               {name === "All" ? null : <span className="dot" data-focus={name} />}
               {name}
-            </button>
+            </ToggleGroupItem>
           ))}
-        </div>
+        </ToggleGroup>
       </div>
-      {sections.map((section) => (
-        <div key={section.name}>
-          {muscle === "All" ? <p className="inset-label">{section.name}</p> : null}
-          <div>
+
+      {sections.map((section, index) => (
+        <div key={section.name} className="flex flex-col gap-2">
+          {muscle === "All" ? (
+            <>
+              {index > 0 ? <Separator /> : null}
+              <p className="text-xs font-medium text-muted-foreground">{section.name}</p>
+            </>
+          ) : null}
+          <div className="flex flex-col gap-1">
             {section.exercises.map((exercise) => (
-              <button
+              <Button
                 key={exercise.id}
                 type="button"
-                className="option"
+                variant="ghost"
+                size="lg"
+                className="h-auto min-h-12 w-full justify-between gap-3 px-3 py-3 text-left"
                 onClick={() => onChoose(exercise)}
               >
-                <span>{exercise.name}</span>
+                <span className="font-heading text-base font-semibold tracking-tight">
+                  {exercise.name}
+                </span>
                 {muscle === "All" && exercise.focus ? (
-                  <span className="meta">{exercise.focus}</span>
+                  <Badge variant="secondary">{exercise.focus}</Badge>
                 ) : null}
-              </button>
+              </Button>
             ))}
           </div>
         </div>
       ))}
+
       {matches.length === 0 && !needle ? (
-        <p className="empty-copy">
-          {muscle === "All" ? "No exercises yet." : `No ${muscle.toLowerCase()} exercises yet.`}
-        </p>
+        <Empty className="border-0 px-0 py-4">
+          <EmptyHeader>
+            <EmptyTitle>No exercises</EmptyTitle>
+            <EmptyDescription>
+              {muscle === "All"
+                ? "No exercises yet."
+                : `No ${muscle.toLowerCase()} exercises yet.`}
+            </EmptyDescription>
+          </EmptyHeader>
+        </Empty>
       ) : null}
+
       {needle && !exact ? (
-        <button type="button" className="option create" onClick={() => onCreate(query.trim(), createFocus)}>
+        <Button
+          type="button"
+          variant="secondary"
+          size="lg"
+          className="h-12 w-full justify-start px-3 text-base"
+          onClick={() => onCreate(query.trim(), createFocus)}
+        >
           Create “{query.trim()}”
-        </button>
+        </Button>
       ) : null}
-    </>
+    </div>
   );
 }

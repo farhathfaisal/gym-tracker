@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { UNLOCK_STORAGE_KEY } from "@/lib/cookies";
 import { haptic } from "@/lib/haptics";
+import { cn } from "@/lib/utils";
 
 const PIN_LENGTH = 4;
 
@@ -63,13 +64,26 @@ export function PinScreen({ onUnlocked }: { onUnlocked: () => void }) {
 
   return (
     <div className="pin">
-      <h1>Enter Passcode</h1>
-      <div className={shake ? "pin-dots shake" : "pin-dots"} onAnimationEnd={() => setShake(false)}>
+      <p className="font-heading text-sm font-medium tracking-[0.2em] text-muted-foreground uppercase">
+        Gym
+      </p>
+      <h1 className="font-heading">Enter Passcode</h1>
+      <div
+        className={cn("pin-dots", shake && "shake")}
+        onAnimationEnd={() => setShake(false)}
+      >
         {Array.from({ length: PIN_LENGTH }, (_, index) => (
-          <span key={index} className={index < digits.length ? "pin-dot on" : "pin-dot"} />
+          <span
+            key={index}
+            className={cn("pin-dot", index < digits.length && "on")}
+          />
         ))}
       </div>
-      {error ? <p className="pin-error">{error}</p> : <p className="pin-error quiet"> </p>}
+      {error ? (
+        <p className="pin-error">{error}</p>
+      ) : (
+        <p className="pin-error quiet"> </p>
+      )}
       <div className="pin-pad">
         {KEYS.map((key) =>
           key === "" ? (

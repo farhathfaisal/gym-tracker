@@ -13,6 +13,7 @@ import {
 } from "@/lib/domain";
 import { haptic } from "@/lib/haptics";
 import type { GymController } from "@/lib/controller";
+import { cn } from "@/lib/utils";
 
 export function ExerciseRow({
   entry,
@@ -112,7 +113,7 @@ export function ExerciseRow({
       value={entry.id}
       dragListener={false}
       dragControls={controls}
-      className={entry.done ? "entry done" : "entry"}
+      className={cn("entry", entry.done && "done")}
       onDragStart={onDragStart}
       onDragEnd={onDragEnd}
     >
@@ -144,7 +145,11 @@ export function ExerciseRow({
           <GripIcon />
         </button>
         <div className="entry-body">
-          <button type="button" className="name-btn" onClick={onHistory}>
+          <button
+            type="button"
+            className="name-btn font-heading"
+            onClick={onHistory}
+          >
             {entry.name}
           </button>
           <div className="sxr-row">
@@ -214,7 +219,7 @@ export function ExerciseRow({
           }}
         >
           <span
-            className={pop ? "check on pop" : entry.done ? "check on" : "check"}
+            className={cn("check", entry.done && "on", pop && "pop")}
             onAnimationEnd={() => setPop(false)}
           >
             {entry.done ? <CheckMark /> : null}

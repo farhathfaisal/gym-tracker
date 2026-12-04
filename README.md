@@ -7,11 +7,12 @@ The app is an installable PWA. Add it to the iPhone Home Screen and it opens ful
 ## Stack
 
 - Next.js (App Router) and TypeScript
+- shadcn/ui on the UI SDK base (`@ui-sdk/react` + `@ui-sdk/core`), with Tailwind CSS v4
 - A four-digit passcode checked on the server. There is no email code and no Supabase Auth login.
 - Postgres via the Supabase service role, only from server routes. Row Level Security stays on, so the anon key cannot read the gym tables.
-- Framer Motion for sheets, checks, and reordering
+- Framer Motion for reorder and check animation
 
-Edits apply on screen immediately and are queued on the phone. They retry until the server accepts them, including after the gym wifi drops. The last loaded workout opens from that cache with no network round trip.
+Edits apply on screen immediately and are queued on the phone. They retry until the server accepts them, including after the gym wifi drops. Concurrent edits made while a save is in flight are kept and rebased onto the server snapshot, so the UI does not snap back to an older value. The last loaded workout opens from that cache with no network round trip.
 
 ## Passcode
 

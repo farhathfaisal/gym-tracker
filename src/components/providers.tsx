@@ -7,6 +7,7 @@ import { createHttpRepository } from "@/lib/http-repository";
 import { createMockRepository } from "@/lib/mock-repository";
 import { buildSeed } from "@/lib/mock-seed";
 import { PinScreen } from "@/components/pin-screen";
+import { Toaster } from "@/components/ui/toast";
 import type { GymRepository } from "@/lib/repository";
 import { browserKv } from "@/lib/storage";
 import { UNLOCK_COOKIE, UNLOCK_STORAGE_KEY } from "@/lib/cookies";
@@ -61,13 +62,15 @@ export function Providers({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <div className="app">
-      <div className="frame">
-        {!client ? <Splash /> : null}
-        {client && signedIn ? <GymShell onLocked={() => setUnlocked(false)}>{children}</GymShell> : null}
-        {client && !signedIn ? <PinScreen onUnlocked={() => setUnlocked(true)} /> : null}
+    <Toaster>
+      <div className="app">
+        <div className="frame">
+          {!client ? <Splash /> : null}
+          {client && signedIn ? <GymShell onLocked={() => setUnlocked(false)}>{children}</GymShell> : null}
+          {client && !signedIn ? <PinScreen onUnlocked={() => setUnlocked(true)} /> : null}
+        </div>
       </div>
-    </div>
+    </Toaster>
   );
 }
 
