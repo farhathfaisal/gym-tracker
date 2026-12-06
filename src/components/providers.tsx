@@ -8,6 +8,7 @@ import { createMockRepository } from "@/lib/mock-repository";
 import { buildSeed } from "@/lib/mock-seed";
 import { PinScreen } from "@/components/pin-screen";
 import { Toaster } from "@/components/ui/toast";
+import { ViewportLock } from "@/components/viewport-lock";
 import type { GymRepository } from "@/lib/repository";
 import { browserKv } from "@/lib/storage";
 import { UNLOCK_COOKIE, UNLOCK_STORAGE_KEY } from "@/lib/cookies";
@@ -63,6 +64,7 @@ export function Providers({ children }: { children: ReactNode }) {
 
   return (
     <Toaster>
+      <ViewportLock />
       <div className="app">
         <div className="frame">
           <div className="shell">
