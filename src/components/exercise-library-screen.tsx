@@ -55,26 +55,20 @@ export function ExerciseLibraryScreen({ embedded = false }: { embedded?: boolean
 
   return (
     <div className="screen">
-      <header className="nav">
-        {embedded ? (
-          <span className="w-20" />
-        ) : (
-          <Button
-            type="button"
-            variant="ghost"
-            size="lg"
-            className="h-10 gap-1 px-2"
-            onClick={() => router.push("/")}
-          >
-            <ChevronLeft />
-            <strong>Workouts</strong>
-          </Button>
-        )}
-        <div className="nav-title">Exercises</div>
-        <span className="w-20" />
-      </header>
-      <div className="scroller with-fab" onScroll={onScroll}>
+      <div className="scroller home with-fab" onScroll={onScroll}>
         <div className="flex flex-col gap-3 pb-2">
+          {!embedded ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="lg"
+              className="-ml-2 h-10 w-fit gap-1 px-2"
+              onClick={() => router.push("/")}
+            >
+              <ChevronLeft />
+              <strong>Workouts</strong>
+            </Button>
+          ) : null}
           <h1 className="font-heading text-3xl font-bold tracking-tight">Exercises</h1>
           <p className="text-sm text-muted-foreground">
             Names and muscle groups used across your workouts.

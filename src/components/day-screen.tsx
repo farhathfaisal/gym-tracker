@@ -97,24 +97,24 @@ export function DayScreen({ id }: { id: string }) {
   if (!day) {
     return (
       <div className="screen">
-        <header className="nav">
+        <div className="scroller home">
           <Button
             type="button"
             variant="ghost"
             size="lg"
-            className="h-10 gap-1 px-2"
+            className="-ml-2 h-10 w-fit gap-1 px-2"
             onClick={() => router.push("/")}
           >
             <ChevronLeft />
             Workouts
           </Button>
-        </header>
-        <Empty className="flex-1 border-0">
-          <EmptyHeader>
-            <EmptyTitle>Workout missing</EmptyTitle>
-            <EmptyDescription>This workout isn’t on this phone.</EmptyDescription>
-          </EmptyHeader>
-        </Empty>
+          <Empty className="border-0">
+            <EmptyHeader>
+              <EmptyTitle>Workout missing</EmptyTitle>
+              <EmptyDescription>This workout isn’t on this phone.</EmptyDescription>
+            </EmptyHeader>
+          </Empty>
+        </div>
       </div>
     );
   }
@@ -141,22 +141,18 @@ export function DayScreen({ id }: { id: string }) {
 
   return (
     <div className="screen">
-      <header className="nav">
-        <Button
-          type="button"
-          variant="ghost"
-          size="lg"
-          className="h-10 gap-1 px-2"
-          onClick={() => router.push("/")}
-        >
-          <ChevronLeft />
-          <strong>Workouts</strong>
-        </Button>
-        <div className="nav-title">{focusName}</div>
-        <span className="w-20" />
-      </header>
-      <div className="scroller with-fab" onScroll={onScroll}>
+      <div className="scroller home with-fab" onScroll={onScroll}>
         <div className="flex flex-col gap-3 pb-2">
+          <Button
+            type="button"
+            variant="ghost"
+            size="lg"
+            className="-ml-2 h-10 w-fit gap-1 px-2"
+            onClick={() => router.push("/")}
+          >
+            <ChevronLeft />
+            <strong>Workouts</strong>
+          </Button>
           <h1 className="font-heading text-3xl font-bold tracking-tight">{focusName}</h1>
           <Button
             type="button"
