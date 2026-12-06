@@ -52,7 +52,7 @@ export function HomePager() {
   }
 
   return (
-    <div className="relative flex h-full min-h-0 flex-1 flex-col overflow-hidden">
+    <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
       <div
         className="pager"
         ref={pagerRef}
@@ -77,7 +77,7 @@ export function HomePager() {
         </div>
       </div>
       <div
-        className="pointer-events-none absolute inset-x-0 bottom-[calc(5.1rem+var(--safe-bottom))] z-40 flex justify-center gap-2"
+        className="pointer-events-none absolute inset-x-0 bottom-[calc(4.35rem+var(--safe-bottom))] z-40 flex justify-center gap-2"
         aria-hidden="true"
       >
         <span

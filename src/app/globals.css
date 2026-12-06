@@ -176,8 +176,8 @@
   html,
   body {
     margin: 0;
+    width: 100%;
     height: 100%;
-    height: 100dvh;
     overflow: hidden;
   }
 
@@ -187,6 +187,8 @@
 
   body {
     @apply bg-background text-foreground antialiased;
+    position: fixed;
+    inset: 0;
     touch-action: manipulation;
     user-select: none;
     -webkit-user-select: none;
@@ -206,22 +208,33 @@
 }
 
 .app {
-  height: 100%;
-  height: 100dvh;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   overscroll-behavior: none;
 }
 
 .frame {
-  width: min(480px, 100%);
-  height: 100%;
-  height: 100dvh;
-  margin: 0 auto;
   position: relative;
+  width: min(480px, 100%);
+  flex: 1;
+  min-height: 0;
+  margin: 0 auto;
   display: flex;
   flex-direction: column;
   overflow: hidden;
   isolation: isolate;
   overscroll-behavior: none;
+}
+
+.shell {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
 .frame::before {
@@ -285,7 +298,7 @@
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-y: contain;
-  padding: 0 1.25rem calc(6.5rem + var(--safe-bottom));
+  padding: 0 1.25rem calc(5.25rem + var(--safe-bottom));
 }
 
 .scroller > * {
@@ -293,7 +306,7 @@
 }
 
 .scroller.with-fab {
-  padding-bottom: calc(7.25rem + var(--safe-bottom));
+  padding-bottom: calc(5.75rem + var(--safe-bottom));
 }
 
 .scroller.home {
@@ -545,7 +558,7 @@
 .fab {
   position: absolute;
   right: 1.1rem;
-  bottom: calc(1.1rem + var(--safe-bottom));
+  bottom: calc(0.85rem + var(--safe-bottom));
   width: 3.6rem;
   height: 3.6rem;
   border-radius: 999px;
@@ -563,9 +576,10 @@
 }
 
 .boot {
+  flex: 1;
+  min-height: 0;
   display: grid;
   place-items: center;
-  min-height: 12rem;
   padding: 2rem;
 }
 

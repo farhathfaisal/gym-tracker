@@ -65,9 +65,13 @@ export function Providers({ children }: { children: ReactNode }) {
     <Toaster>
       <div className="app">
         <div className="frame">
-          {!client ? <Splash /> : null}
-          {client && signedIn ? <GymShell onLocked={() => setUnlocked(false)}>{children}</GymShell> : null}
-          {client && !signedIn ? <PinScreen onUnlocked={() => setUnlocked(true)} /> : null}
+          <div className="shell">
+            {!client ? <Splash /> : null}
+            {client && signedIn ? (
+              <GymShell onLocked={() => setUnlocked(false)}>{children}</GymShell>
+            ) : null}
+            {client && !signedIn ? <PinScreen onUnlocked={() => setUnlocked(true)} /> : null}
+          </div>
         </div>
       </div>
     </Toaster>
@@ -101,7 +105,7 @@ function GymShell({ children, onLocked }: { children: ReactNode; onLocked: () =>
   return (
     <GymContext.Provider value={controller}>
       <LockWatch onLocked={onLocked} />
-      {children}
+      <div className="shell">{children}</div>
     </GymContext.Provider>
   );
 }
