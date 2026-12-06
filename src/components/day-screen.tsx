@@ -109,7 +109,7 @@ export function DayScreen({ id }: { id: string }) {
             Workouts
           </Button>
         </header>
-        <Empty className="border-0">
+        <Empty className="flex-1 border-0">
           <EmptyHeader>
             <EmptyTitle>Workout missing</EmptyTitle>
             <EmptyDescription>This workout isn’t on this phone.</EmptyDescription>
