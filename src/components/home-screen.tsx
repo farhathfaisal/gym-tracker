@@ -54,14 +54,11 @@ export function HomeScreen() {
 
   return (
     <div className="screen">
-      <header className="nav">
-        <span className="nav-btn" />
-        <div className="nav-title opacity-0">Gym</div>
-        <span className="nav-btn" />
-      </header>
-      <div className="scroller with-fab flex flex-col gap-5" onScroll={onScroll}>
-        <div className="flex flex-col gap-1 pt-1">
-          <h1 className="font-heading text-5xl font-bold tracking-tight text-foreground">Gym</h1>
+      <div className="scroller home with-fab flex flex-col gap-5" onScroll={onScroll}>
+        <div className="flex flex-col gap-1.5">
+          <h1 className="font-heading text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
+            Gym
+          </h1>
           <p className="text-sm text-muted-foreground">Your workout log</p>
         </div>
 
@@ -158,7 +155,7 @@ export function HomeScreen() {
         ) : null}
 
         {rows.length > 0 ? (
-          <div className="flex flex-col overflow-hidden rounded-2xl border border-border/60 bg-card/50">
+          <div className="flex flex-col rounded-2xl border border-border/60 bg-card/50">
             {rows.map((day, index) => {
               const progress = progressOf(day);
               const complete = progress.total > 0 && progress.done === progress.total;
@@ -166,7 +163,7 @@ export function HomeScreen() {
                 <div key={day.id}>
                   {index > 0 ? <Separator /> : null}
                   <div
-                    className="flex cursor-pointer items-center gap-3 px-3 py-3 transition-colors hover:bg-muted/40 active:bg-muted/60"
+                    className="flex cursor-pointer items-center gap-3 px-3.5 py-3.5 transition-colors hover:bg-muted/40 active:bg-muted/60"
                     role="link"
                     tabIndex={0}
                     onClick={() => router.push(`/day/${day.id}`)}
