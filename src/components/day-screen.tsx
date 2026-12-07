@@ -58,6 +58,7 @@ export function DayScreen({ id }: { id: string }) {
   const storedIds = day ? sortEntries(day.entries).map((entry) => entry.id) : [];
   const storedKey = storedIds.join("|");
   const [override, setOverride] = useState<string[] | null>(null);
+  const [dragging, setDragging] = useState(false);
   const order = override ?? storedIds;
   const orderRef = useRef(storedIds);
   const undoId = gym.undo?.entryId ?? null;
@@ -65,6 +66,11 @@ export function DayScreen({ id }: { id: string }) {
 
   useEffect(() => {
     if (!override) orderRef.current = storedKey ? storedKey.split("|") : [];
+  }, [override, storedKey]);
+
+  useEffect(() => {
+    if (!override) return;
+    if (override.join("|") === storedKey) setOverride(null);
   }, [override, storedKey]);
 
   useEffect(() => {
@@ -131,8 +137,9 @@ export function DayScreen({ id }: { id: string }) {
     progress.total === 0 ? 0 : Math.round((progress.done / progress.total) * 100);
 
   function finishDrag() {
-    gym.api.reorder(day!.id, orderRef.current);
-    setOverride(null);
+    const ids = orderRef.current.slice();
+    setDragging(false);
+    if (ids.length > 0) gym.api.reorder(day!.id, ids);
   }
 
   function closeAdd() {
@@ -141,7 +148,10 @@ export function DayScreen({ id }: { id: string }) {
 
   return (
     <div className="screen">
-      <div className="scroller home with-fab" onScroll={onScroll}>
+      <div
+        className={dragging ? "scroller home with-fab is-dragging" : "scroller home with-fab"}
+        onScroll={onScroll}
+      >
         <div className="flex flex-col gap-3 pb-2">
           <Button
             type="button"
@@ -202,7 +212,7 @@ export function DayScreen({ id }: { id: string }) {
                   setConfirmRemove(false);
                   setEditingId(entry.id);
                 }}
-                onDragStart={() => undefined}
+                onDragStart={() => setDragging(true)}
                 onDragEnd={finishDrag}
               />
             );

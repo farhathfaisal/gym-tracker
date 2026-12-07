@@ -81,26 +81,18 @@ function day(focus: string, names: string[]): Day {
 }
 
 describe("workout titles", () => {
-  it("names a scrambled day after the main lift and puts that lift first", () => {
-    const arranged = arrangeWorkout(
-      day("Legs", [
-        "Leg Curl",
-        "Seated Row",
-        "Machine Bicep Curl",
-        "Pec fly",
-        "Machine Shoulder Press",
-        "DB Incline Chest Press",
-      ]),
-    );
-    expect(arranged.focus).toBe("Chest");
-    expect(arranged.entries.map((item) => item.name)).toEqual([
-      "DB Incline Chest Press",
+  it("names a scrambled day after the main lift without reshuffling entries", () => {
+    const names = [
       "Leg Curl",
       "Seated Row",
       "Machine Bicep Curl",
       "Pec fly",
       "Machine Shoulder Press",
-    ]);
+      "DB Incline Chest Press",
+    ];
+    const arranged = arrangeWorkout(day("Legs", names));
+    expect(arranged.focus).toBe("Chest");
+    expect(arranged.entries.map((item) => item.name)).toEqual(names);
     expect(arranged.entries.map((item) => item.position)).toEqual([0, 1, 2, 3, 4, 5]);
   });
 
@@ -113,12 +105,16 @@ describe("workout titles", () => {
     expect(arrangeWorkout(original)).toBe(original);
   });
 
-  it("titles a bent-over row day as back", () => {
+  it("titles a bent-over row day as back and leaves order alone", () => {
     const arranged = arrangeWorkout(
       day("Legs", ["Leg Curl", "Lat Pulldown", "Bent-Over Row"]),
     );
     expect(arranged.focus).toBe("Back");
-    expect(arranged.entries[0].name).toBe("Bent-Over Row");
+    expect(arranged.entries.map((item) => item.name)).toEqual([
+      "Leg Curl",
+      "Lat Pulldown",
+      "Bent-Over Row",
+    ]);
   });
 
   it("leaves a day with no main lift unchanged", () => {

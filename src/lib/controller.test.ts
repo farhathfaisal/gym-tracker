@@ -225,6 +225,13 @@ describe("controller", () => {
         .entries.sort((a, b) => a.position - b.position)
         .map((entry) => entry.id),
     ).toEqual(reversed);
+    expect(
+      controller
+        .getState()
+        .days.find((item) => item.id === day.id)!
+        .entries.sort((a, b) => a.position - b.position)
+        .map((entry) => entry.id),
+    ).toEqual(reversed);
 
     controller.deleteEntry(reversed[0]);
     expect(controller.getState().undo?.entryId).toBe(reversed[0]);

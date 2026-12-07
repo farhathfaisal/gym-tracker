@@ -137,6 +137,7 @@ export function ExerciseRow({
           aria-label={`Reorder ${entry.name}`}
           data-testid="reorder-handle"
           onPointerDown={(event) => {
+            event.preventDefault();
             event.stopPropagation();
             onDragStart();
             controls.start(event);

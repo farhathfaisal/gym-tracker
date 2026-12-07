@@ -147,47 +147,35 @@ function primaryFocus(name: string): FocusName | null {
   return PRIMARY_LIFTS[liftKey(name)] ?? null;
 }
 
+/**
+ * Infer the session focus from known primary lifts.
+ * Does not reorder entries — user drag order (and stored positions) must stick
+ * across sync reloads.
+ */
 export function arrangeWorkout(day: Day): Day {
   const ordered = sortEntries(day.entries);
-  const firstIndex = new Map<FocusName, number>();
-  ordered.forEach((entry, index) => {
+  const found = new Set<FocusName>();
+  for (const entry of ordered) {
     const focus = primaryFocus(entry.name);
-    if (focus && !firstIndex.has(focus)) firstIndex.set(focus, index);
-  });
-  if (firstIndex.size === 0) return day;
+    if (focus) found.add(focus);
+  }
+  if (found.size === 0) return day;
 
   let focus: FocusName;
-  if (firstIndex.size === 1) {
-    focus = [...firstIndex.keys()][0];
-  } else if (day.focus && firstIndex.has(day.focus as FocusName)) {
+  if (found.size === 1) {
+    focus = [...found][0];
+  } else if (day.focus && found.has(day.focus as FocusName)) {
     focus = day.focus as FocusName;
   } else {
-    focus = [...firstIndex.keys()][0];
-    ordered.forEach((entry) => {
+    focus = [...found][0];
+    for (const entry of ordered) {
       const item = primaryFocus(entry.name);
       if (item) focus = item;
-    });
+    }
   }
 
-  const primaryIndex = firstIndex.get(focus) ?? 0;
-  const next =
-    primaryIndex === 0
-      ? ordered
-      : [
-          ordered[primaryIndex],
-          ...ordered.slice(0, primaryIndex),
-          ...ordered.slice(primaryIndex + 1),
-        ];
-  const entries = next.map((entry, position) =>
-    entry.position === position ? entry : { ...entry, position },
-  );
-  const sameOrder = entries.every((entry, index) => entry.id === ordered[index]?.id);
-  if (sameOrder && day.focus === focus) return day;
-  return {
-    ...day,
-    focus,
-    entries: sameOrder ? day.entries : entries,
-  };
+  if (day.focus === focus) return day;
+  return { ...day, focus };
 }
 
 export function arrangeSnapshot(snapshot: Snapshot): Snapshot {

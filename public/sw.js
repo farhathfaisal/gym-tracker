@@ -1,4 +1,4 @@
-const CACHE = "gym-shell-v4";
+const CACHE = "gym-shell-v5";
 
 self.addEventListener("install", () => {
   self.skipWaiting();
