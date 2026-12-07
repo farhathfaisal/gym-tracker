@@ -15,11 +15,15 @@ import { haptic } from "@/lib/haptics";
 import type { GymController } from "@/lib/controller";
 import { cn } from "@/lib/utils";
 
+const OPEN_X = -160;
+const MAX_X = -180;
+
 export function ExerciseRow({
   entry,
   api,
   onSxr,
-  onHistory,
+  onReplace,
+  onInfo,
   onEdit,
   onDragStart,
   onDragEnd,
@@ -27,7 +31,8 @@ export function ExerciseRow({
   entry: Entry;
   api: GymController;
   onSxr: () => void;
-  onHistory: () => void;
+  onReplace: () => void;
+  onInfo: () => void;
   onEdit: () => void;
   onDragStart: () => void;
   onDragEnd: () => void;
@@ -50,13 +55,18 @@ export function ExerciseRow({
     node.style.transform = `translateX(${x}px)`;
   }
 
+  function closeActions() {
+    openRef.current = false;
+    setX(0, true);
+  }
+
   function onPointerDown(event: ReactPointerEvent<HTMLDivElement>) {
     if (event.button !== 0) return;
     const target = event.target as HTMLElement;
     if (target.closest("button, input, a, [data-nodrag]")) return;
     const startX = event.clientX;
     const startY = event.clientY;
-    const origin = openRef.current ? -88 : 0;
+    const origin = openRef.current ? OPEN_X : 0;
     xRef.current = origin;
     let locked: "x" | "y" | null = null;
 
@@ -71,7 +81,7 @@ export function ExerciseRow({
           return;
         }
       }
-      const next = Math.min(0, Math.max(-120, origin + dx));
+      const next = Math.min(0, Math.max(MAX_X, origin + dx));
       xRef.current = next;
       setX(next, false);
     }
@@ -79,9 +89,9 @@ export function ExerciseRow({
     function up() {
       if (locked === "x") {
         const x = xRef.current;
-        if (x < -48) {
+        if (x < OPEN_X / 2) {
           openRef.current = true;
-          setX(-88, true);
+          setX(OPEN_X, true);
         } else {
           openRef.current = false;
           setX(0, true);
@@ -117,18 +127,30 @@ export function ExerciseRow({
       onDragStart={onDragStart}
       onDragEnd={onDragEnd}
     >
-      <button
-        type="button"
-        className="entry-edit"
-        aria-label={`Edit ${entry.name}`}
-        onClick={() => {
-          openRef.current = false;
-          setX(0, true);
-          onEdit();
-        }}
-      >
-        Edit
-      </button>
+      <div className="entry-actions">
+        <button
+          type="button"
+          className="entry-info"
+          aria-label={`Weight history for ${entry.name}`}
+          onClick={() => {
+            closeActions();
+            onInfo();
+          }}
+        >
+          Info
+        </button>
+        <button
+          type="button"
+          className="entry-edit"
+          aria-label={`Edit ${entry.name}`}
+          onClick={() => {
+            closeActions();
+            onEdit();
+          }}
+        >
+          Edit
+        </button>
+      </div>
       <div className="entry-front" ref={frontRef} onPointerDown={onPointerDown}>
         <button
           type="button"
@@ -149,7 +171,9 @@ export function ExerciseRow({
           <button
             type="button"
             className="name-btn font-heading"
-            onClick={onHistory}
+            aria-label={`Replace ${entry.name}`}
+            data-testid="replace-exercise"
+            onClick={onReplace}
           >
             {entry.name}
           </button>

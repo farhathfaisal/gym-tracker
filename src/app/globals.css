@@ -372,16 +372,29 @@ html.standalone {
   border-color: color-mix(in oklch, var(--lime) 35%, var(--border));
 }
 
-.entry-edit {
+.entry-actions {
   position: absolute;
   inset: 0 0 0 auto;
-  width: 5.5rem;
+  width: 10rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.entry-info,
+.entry-edit {
   display: grid;
   place-items: center;
-  background: oklch(0.55 0.18 25);
   color: white;
   font-weight: 600;
   letter-spacing: 0.02em;
+}
+
+.entry-info {
+  background: oklch(0.45 0.06 145);
+}
+
+.entry-edit {
+  background: oklch(0.55 0.18 25);
 }
 
 .entry-front {

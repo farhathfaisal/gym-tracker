@@ -207,7 +207,8 @@ export function DayScreen({ id }: { id: string }) {
                   setSxrEntry(entry.id);
                   setCustomSxr(entry.sxr ?? "");
                 }}
-                onHistory={() => setHistoryId(entry.id)}
+                onReplace={() => setReplacingId(entry.id)}
+                onInfo={() => setHistoryId(entry.id)}
                 onEdit={() => {
                   setConfirmRemove(false);
                   setEditingId(entry.id);
@@ -329,30 +330,6 @@ export function DayScreen({ id }: { id: string }) {
       >
         {editing ? (
           <div className="flex flex-col gap-2">
-            <Button
-              type="button"
-              variant="secondary"
-              size="lg"
-              className="h-11 w-full justify-start"
-              onClick={() => {
-                setHistoryId(editing.id);
-                setEditingId(null);
-              }}
-            >
-              Exercise info
-            </Button>
-            <Button
-              type="button"
-              variant="secondary"
-              size="lg"
-              className="h-11 w-full justify-start"
-              onClick={() => {
-                setReplacingId(editing.id);
-                setEditingId(null);
-              }}
-            >
-              Replace exercise
-            </Button>
             <Button
               type="button"
               variant="destructive"
@@ -495,7 +472,7 @@ export function DayScreen({ id }: { id: string }) {
 
       <AppSheet
         open={historyEntry != null}
-        title={historyEntry?.name ?? "History"}
+        title={historyEntry ? `${historyEntry.name} · Info` : "Info"}
         onClose={() => setHistoryId(null)}
       >
         <WeightChart points={history} today={today} />
