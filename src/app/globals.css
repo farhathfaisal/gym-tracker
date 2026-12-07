@@ -406,14 +406,19 @@ html.standalone {
   align-items: center;
   padding: 0.85rem 0.75rem;
   background: var(--card);
-  /* Square corners so anti-aliasing does not reveal the Edit strip underneath.
+  /* Square corners so anti-aliasing does not reveal action strips underneath.
      .entry overflow:hidden + border-radius still clips the swipe. */
   border-radius: 0;
+  /* Allow vertical scroll; claim horizontal pans for swipe-to-reveal. */
+  touch-action: pan-y;
   will-change: transform;
+  /* Opaque fill so Info/Edit never bleed through subpixel edges. */
+  box-shadow: 0 0 0 1px var(--card);
 }
 
 .entry.done .entry-front {
   background: color-mix(in oklch, var(--lime) 12%, var(--card));
+  box-shadow: 0 0 0 1px color-mix(in oklch, var(--lime) 12%, var(--card));
 }
 
 .handle {
