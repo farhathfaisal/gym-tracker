@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type UIEvent } from "react";
 import { AppSheet } from "@/components/app-sheet";
-import { PlusIcon, RepeatIcon } from "@/components/icons";
+import { FoodIcon, PlusIcon, RepeatIcon } from "@/components/icons";
 import { useGym } from "@/components/providers";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -55,11 +55,17 @@ export function HomeScreen() {
   return (
     <div className="screen">
       <div className="scroller home with-fab flex flex-col gap-5" onScroll={onScroll}>
-        <div className="flex flex-col gap-1.5">
-          <h1 className="font-heading text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
-            Gym
-          </h1>
-          <p className="text-sm text-muted-foreground">Your workout log</p>
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex flex-col gap-1.5">
+            <h1 className="font-heading text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
+              Gym
+            </h1>
+            <p className="text-sm text-muted-foreground">Your workout log</p>
+          </div>
+          <Button variant="outline" size="touch" render={<Link href="/calories" />}>
+            <FoodIcon />
+            Calories
+          </Button>
         </div>
 
         <ToggleGroup

@@ -5,11 +5,13 @@ import { chartGeometry, formatDay, formatWeight, roundWeight } from "@/lib/domai
 export function WeightChart({
   points,
   today,
+  spacing = "even",
 }: {
   points: { date: string; weight: number }[];
   today: string;
+  spacing?: "even" | "time";
 }) {
-  const geometry = chartGeometry(points, 320, 168);
+  const geometry = chartGeometry(points, 320, 168, spacing);
   if (!geometry || points.length === 0) {
     return <p className="text-sm text-muted-foreground">No weight logged yet.</p>;
   }
@@ -43,7 +45,7 @@ export function WeightChart({
             strokeLinejoin="round"
             strokeLinecap="round"
           />
-          {geometry.coords.map((point) => (
+          {(points.length > 45 ? geometry.coords.slice(-1) : geometry.coords).map((point) => (
             <circle
               key={point.date}
               cx={point.x}
