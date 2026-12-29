@@ -17,12 +17,14 @@ export function AppSheet({
   onClose,
   children,
   footer,
+  closeLabel = "Done",
 }: {
   open: boolean;
   title: string;
   onClose: () => void;
   children: ReactNode;
   footer?: ReactNode;
+  closeLabel?: string;
 }) {
   return (
     <Drawer
@@ -41,7 +43,7 @@ export function AppSheet({
           <DrawerClose
             render={<Button variant="ghost" size="sm" className="h-9 px-3" />}
           >
-            Done
+            {closeLabel}
           </DrawerClose>
         </DrawerHeader>
         <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 pb-6">

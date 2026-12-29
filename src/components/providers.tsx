@@ -6,6 +6,7 @@ import { melbourneToday } from "@/lib/domain";
 import { createHttpRepository } from "@/lib/http-repository";
 import { createMockRepository } from "@/lib/mock-repository";
 import { buildSeed } from "@/lib/mock-seed";
+import { NutritionProvider } from "@/components/nutrition-provider";
 import { PinScreen } from "@/components/pin-screen";
 import { Toaster } from "@/components/ui/toast";
 import { ViewportLock } from "@/components/viewport-lock";
@@ -53,8 +54,9 @@ export function useGym() {
 
 export function Providers({ children }: { children: ReactNode }) {
   const client = useSyncExternalStore(subscribeToNothing, () => true, () => false);
-  const [unlocked, setUnlocked] = useState(false);
-  const signedIn = client && (unlocked || readUnlocked());
+  /** Null until this visit unlocks or gets locked out. Until then the saved flag decides. */
+  const [unlocked, setUnlocked] = useState<boolean | null>(null);
+  const signedIn = client && (unlocked ?? readUnlocked());
 
   useEffect(() => {
     if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) {
@@ -107,7 +109,9 @@ function GymShell({ children, onLocked }: { children: ReactNode; onLocked: () =>
   return (
     <GymContext.Provider value={controller}>
       <LockWatch onLocked={onLocked} />
-      <div className="shell">{children}</div>
+      <NutritionProvider onLocked={onLocked}>
+        <div className="shell">{children}</div>
+      </NutritionProvider>
     </GymContext.Provider>
   );
 }

@@ -353,6 +353,7 @@ export function chartGeometry(
   points: { date: string; weight: number }[],
   width: number,
   height: number,
+  spacing: "even" | "time" = "even",
 ): { coords: ChartPoint[]; min: number; max: number } | null {
   if (points.length === 0 || width <= 0 || height <= 0) return null;
   const pad = { l: 44, r: 16, t: 18, b: 28 };
@@ -361,10 +362,14 @@ export function chartGeometry(
   const span = max - min || 1;
   const innerW = Math.max(1, width - pad.l - pad.r);
   const innerH = Math.max(1, height - pad.t - pad.b);
+  const start = Date.parse(points[0].date);
+  const duration = Date.parse(points[points.length - 1].date) - start || 1;
   const coords = points.map((point, index) => {
-    const x =
-      pad.l +
-      (points.length === 1 ? innerW / 2 : (index / (points.length - 1)) * innerW);
+    const along =
+      spacing === "time"
+        ? (Date.parse(point.date) - start) / duration
+        : index / (points.length - 1);
+    const x = pad.l + (points.length === 1 ? innerW / 2 : along * innerW);
     const y = pad.t + (1 - (point.weight - min) / span) * innerH;
     return { x, y, date: point.date, weight: point.weight };
   });

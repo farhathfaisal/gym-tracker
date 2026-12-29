@@ -1,9 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { CaloriesScreen } from "@/components/calories-screen";
 import { ExerciseLibraryScreen } from "@/components/exercise-library-screen";
 import { HomeScreen } from "@/components/home-screen";
 import { cn } from "@/lib/utils";
+
+const PAGES = ["Workouts", "Exercises", "Calories"];
 
 export function HomePager() {
   const pagerRef = useRef<HTMLDivElement>(null);
@@ -14,7 +17,7 @@ export function HomePager() {
     const node = pagerRef.current;
     if (!node || node.clientWidth === 0) return;
     const next = Math.round(node.scrollLeft / node.clientWidth);
-    setPage(next > 0 ? 1 : 0);
+    setPage(Math.max(0, Math.min(PAGES.length - 1, next)));
   }, []);
 
   useEffect(() => {
@@ -56,7 +59,7 @@ export function HomePager() {
       <div
         className="pager"
         ref={pagerRef}
-        aria-label="Workouts and exercises"
+        aria-label="Workouts, exercises and calories"
         onPointerDown={() => {
           dragging.current = true;
         }}
@@ -75,31 +78,30 @@ export function HomePager() {
         <div className="pager-page" aria-hidden={page !== 1}>
           <ExerciseLibraryScreen embedded />
         </div>
+        <div className="pager-page" aria-hidden={page !== 2}>
+          <CaloriesScreen embedded />
+        </div>
       </div>
       <div
         className="pointer-events-none absolute inset-x-0 bottom-[calc(4.35rem+var(--safe-bottom))] z-40 flex justify-center gap-2"
         aria-hidden="true"
       >
-        <span
-          className={cn(
-            "h-1.5 w-1.5 rounded-full transition-all",
-            page === 0 ? "w-4 bg-foreground" : "bg-foreground/25",
-          )}
-        />
-        <span
-          className={cn(
-            "h-1.5 w-1.5 rounded-full transition-all",
-            page === 1 ? "w-4 bg-foreground" : "bg-foreground/25",
-          )}
-        />
+        {PAGES.map((name, index) => (
+          <span
+            key={name}
+            className={cn(
+              "h-1.5 w-1.5 rounded-full transition-all",
+              page === index ? "w-4 bg-foreground" : "bg-foreground/25",
+            )}
+          />
+        ))}
       </div>
       <div className="sr-only">
-        <button type="button" onClick={() => goTo(0)}>
-          Workouts
-        </button>
-        <button type="button" onClick={() => goTo(1)}>
-          Exercises
-        </button>
+        {PAGES.map((name, index) => (
+          <button key={name} type="button" onClick={() => goTo(index)}>
+            {name}
+          </button>
+        ))}
       </div>
     </div>
   );

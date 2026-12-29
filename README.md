@@ -1,6 +1,6 @@
 # Gym
 
-A mobile-first workout log for Farhath. It replaces the Notion table: each gym day is a short list of exercises with a weight, a sets × reps value, and a done tick. Repeat a past day, train, tick things off.
+A mobile-first workout log for Farhath. It replaces the Notion table: each gym day is a short list of exercises with a weight, a sets × reps value, and a done tick. Repeat a past day, train, tick things off. It also tracks calories and body weight.
 
 The app is an installable PWA. Add it to the iPhone Home Screen and it opens full screen, like a native app.
 
@@ -39,9 +39,9 @@ npm run dev
 
 Open http://localhost:3000 and enter the passcode.
 
-To click through sample workouts without Supabase, set `GYM_DATA=mock` plus your own `APP_PIN` and `SESSION_SECRET` in `.env.local`.
+To click through sample workouts and food without Supabase, set `GYM_DATA=mock` plus your own `APP_PIN` and `SESSION_SECRET` in `.env.local`. Add `FOOD_AI=mock` to try the estimate screens with made-up answers and no OpenAI key.
 
-Do not set `GYM_DATA` on Vercel.
+Do not set `GYM_DATA` or `FOOD_AI` on Vercel.
 
 ```bash
 npm test
@@ -56,9 +56,12 @@ npm run build
 | --- | --- | --- |
 | `SUPABASE_URL` | Server | Project URL. `NEXT_PUBLIC_SUPABASE_URL` is accepted as a fallback. |
 | `SUPABASE_SERVICE_ROLE_KEY` | Server | Secret key. Bypasses RLS only on the server. |
-| `APP_PIN` | Server | Six-digit passcode. Farhath sets this in Vercel. |
+| `APP_PIN` | Server | Four-digit passcode. Farhath sets this in Vercel. |
 | `SESSION_SECRET` | Server | HMAC secret for the session cookie. At least 32 characters. |
+| `OPENAI_API_KEY` | Server, optional | Turns on AI calorie estimates. Without it, food is entered by hand. |
+| `OPENAI_FOOD_MODEL` | Server, optional | Model for estimates. Defaults to `gpt-6.1-terra`. It must accept images and structured outputs. |
 | `GYM_DATA` | Server, local only | `mock` uses sample data. |
+| `FOOD_AI` | Server, local only | `mock` returns made-up estimates. Works only with `GYM_DATA=mock`. |
 
 ## Deploy on Vercel
 
@@ -72,6 +75,8 @@ In that project’s Settings → Environment Variables, for Production:
 4. `SUPABASE_URL` — `https://nwjotwbzinmjevxvyzva.supabase.co` if it is not already set.
 
 Redeploy after saving them. Do not set `GYM_DATA`.
+
+Calories and weight also need the migration in [Schema](#schema). AI estimates also need [an OpenAI key](#ai-estimates).
 
 ## Add to the iPhone Home Screen
 
@@ -92,6 +97,33 @@ After that, the icon opens straight into the log, including when the gym wifi is
 - Tap the exercise name for a simple weight chart.
 - **Edit** changes the date and focus, or deletes a day you repeated by mistake.
 
+## Calories and weight
+
+Tap **Calories** on Home, or swipe across to it.
+
+- **Day** lists what you ate and the total. Tap **+** to add food by text, photo, or your own numbers. Tap an item to edit or delete it.
+- **Week** runs Monday to Sunday. The average counts only days with something logged.
+- **Weight** keeps one weight per date in kg, with a chart.
+- The daily target is optional. The app does not suggest one.
+
+Days follow Australia/Melbourne, like the workouts.
+
+### AI estimates
+
+Estimates use the OpenAI API. A ChatGPT subscription does not pay for it: [API usage is billed separately](https://help.openai.com/en/articles/9039756-managing-billing-for-chatgpt-and-the-api-platform).
+
+1. Create a project and an API key at https://platform.openai.com, and add billing.
+2. Set a low monthly spending limit on that project.
+3. Add the key to Vercel as `OPENAI_API_KEY`, for Production, and redeploy.
+
+The key stays on the server. Only a browser that has entered the passcode can ask for an estimate. The passcode is four digits, so the spending limit is what caps the cost if someone guesses it.
+
+Photos are shrunk on the phone, sent to OpenAI for the estimate, and not saved by the app. Nothing is saved until you check the estimate.
+
+To use another AI provider, implement `FoodAnalyzer` in `src/lib/server/food-ai/types.ts` and return it from `foodAnalyzer()`.
+
 ## Schema
 
-No database changes. Row Level Security stays enabled on `gym_days`, `gym_entries`, and `gym_exercises`.
+`supabase/migrations/20261229030000_calorie_tracking.sql` adds `gym_food_entries`, `gym_body_weights`, and `gym_nutrition_settings`. Run it once in the Supabase SQL editor, or with `supabase db push`. It does not change existing tables. Until it is applied, workouts keep working and Calories says its tables are missing.
+
+Row Level Security stays enabled on every `gym_` table.
